@@ -74,7 +74,6 @@ input{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid va
     </div>
     <div class="row total"><div>Total</div><div class="price" id="total">₹119</div></div>
     <button class="btn" id="toPay" type="button">Continue to payment</button>
-    <button class="link" id="toLook" type="button">Already booked? Check my ticket</button>
   </section>
 
   <section class="card" id="v2" hidden>
@@ -100,17 +99,9 @@ input{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid va
 
   <section class="card" id="v4" hidden></section>
 
-  <section class="card" id="v5" hidden>
-    <h2>Check my ticket</h2>
-    <label for="lid">Booking ID</label><input id="lid" autocapitalize="characters">
-    <label for="lph">Phone number used for booking</label><input id="lph" type="tel" inputmode="numeric">
-    <p class="err" id="lerr"></p>
-    <button class="btn" id="lk" type="button">Check</button>
-    <button class="btn alt" id="back5" type="button">← Back</button>
-  </section>
 </main>
 <script>
-var API="https://script.google.com/macros/s/AKfycbwABwfA3NPbiKifzvCIInr0ftbH9Z8wR-W54n-_ymfLoFc9EdKuCodGAa0_DgzaXcIYsg/exec"; // keep your deployed Apps Script URL ending in /exec
+var API="https://script.google.com/macros/s/AKfycbwABwfA3NPbiKifzvCIInr0ftbH9Z8wR-W54n-_ymfLoFc9EdKuCodGAa0_DgzaXcIYsg/exec";                        // paste your Google Apps Script web app URL here
 var UPI_ID="9481247573@axl";
 var T={eb:{n:"Early Bird",p:119,q:1},gen:{n:"General",p:149,q:0}};
 var $=function(i){return document.getElementById(i)};
@@ -120,9 +111,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function digits(s){return String(s).replace(/\D/g,"")}
 function total(){var a=0;for(var k in T)a+=T[k].p*T[k].q;return a}
 function setStep(n){$("steps").innerHTML=labels.map(function(l,i){return'<li class="'+(i<=n?"on":"")+'">'+l+'</li>'}).join("")}
-function view(n,step){for(var i=1;i<=5;i++)$("v"+i).hidden=(i!==n);setStep(step);window.scrollTo(0,$("steps").offsetTop-10)}
-// Booking details stay in memory only. Reloading/reopening the site starts a fresh booking.
-function save(){}
+function view(n,step){for(var i=1;i<=4;i++)$("v"+i).hidden=(i!==n);setStep(step);window.scrollTo(0,$("steps").offsetTop-10)}
+function save(){try{localStorage.setItem("nri_bk",JSON.stringify(bk))}catch(e){}}
 function render(){
   for(var k in T)$("q_"+k).textContent=T[k].q;
   $("total").textContent="₹"+total();
@@ -133,11 +123,9 @@ document.querySelectorAll("[data-t]").forEach(function(b){
   b.onclick=function(){var t=T[b.dataset.t];t.q=Math.max(0,Math.min(10,t.q+Number(b.dataset.d)));render();};
 });
 $("toPay").onclick=function(){if(total()>0)view(2,2)};
-$("toLook").onclick=function(){view(5,1)};
 $("back2").onclick=function(){view(1,1)};
 $("toShot").onclick=function(){view(3,3)};
 $("back3").onclick=function(){view(2,2)};
-$("back5").onclick=function(){view(1,1)};
 $("copy").onclick=function(){try{navigator.clipboard.writeText(UPI_ID);this.textContent="Copied";}catch(e){}};
 $("file").onchange=function(){
   var f=this.files[0];if(!f)return;var r=new FileReader();
@@ -174,37 +162,15 @@ function lookup(id,ph,cb){
   fetch(API+"?id="+encodeURIComponent(id)+"&phone="+encodeURIComponent(ph)).then(function(r){return r.json()}).then(cb).catch(function(){cb(null)});
 }
 function check(){
-  var c=$("chk");
-  if(!bk)return;
-  if(!API||API.indexOf("PASTE_YOUR_")===0){
-    if(c)c.textContent="Check status";
-    alert("Booking status lookup is not connected yet. Please contact the organiser with your Booking ID.");
-    return;
-  }
-  if(c){c.disabled=true;c.textContent="Checking…";}
+  if(!API||!bk)return;var c=$("chk");if(c)c.textContent="Checking…";
   lookup(bk.id,bk.phone,function(d){
-    if(c){c.disabled=false;c.textContent="Check status";}
-    if(!d||!d.ok){
-      alert("We couldn't retrieve this booking right now. Please try again, or use Already booked? Check my ticket with your Booking ID and phone number.");
-      return;
-    }
-    bk.status=String(d.status||"Pending").trim();
-    bk.name=d.name||bk.name;bk.early=d.early;bk.general=d.general;bk.amount=d.amount;
+    if(d&&d.ok){bk.status=String(d.status||"Pending").trim();bk.name=d.name;bk.early=d.early;bk.general=d.general;bk.amount=d.amount;save();}
     show();
   });
 }
-$("lk").onclick=function(){
-  var id=$("lid").value.trim().toUpperCase(),ph=digits($("lph").value),e=$("lerr");
-  if(!id||ph.length<10){e.textContent="Enter your booking ID and 10-digit phone number.";return}
-  if(!API||API.indexOf("PASTE_YOUR_")===0){e.textContent="Booking lookup is not connected. Please contact the organiser.";return}
-  e.textContent="Checking…";
-  lookup(id,ph,function(d){
-    if(!d||!d.ok){e.textContent="No booking found. Please check your ID and phone number.";return}
-    e.textContent="";bk={id:id,phone:ph,name:d.name,early:d.early,general:d.general,amount:d.amount,status:String(d.status||"Pending").trim()};save();show();
-  });
-};
+
 render();view(1,1);
-// Deliberately do not restore a previous booking: every fresh page load starts at the beginning.
+try{var s=localStorage.getItem("nri_bk");if(s){bk=JSON.parse(s);show();check();}}catch(e){}
 </script>
 </body>
 </html>
