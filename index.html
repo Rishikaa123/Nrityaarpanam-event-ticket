@@ -69,8 +69,8 @@ input{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid va
       <div class="qty"><button type="button" data-t="eb" data-d="-1" aria-label="Fewer Early Bird tickets">−</button><output id="q_eb">1</output><button type="button" data-t="eb" data-d="1" aria-label="More Early Bird tickets">+</button></div>
     </div>
     <div class="row">
-      <div><strong>General</strong><div class="price">₹149</div></div>
-      <div class="qty"><button type="button" data-t="gen" data-d="-1" aria-label="Fewer General tickets">−</button><output id="q_gen">0</output><button type="button" data-t="gen" data-d="1" aria-label="More General tickets">+</button></div>
+      <div><strong>Regular</strong><div class="price">₹149</div></div>
+      <div class="qty"><button type="button" data-t="gen" data-d="-1" aria-label="Fewer Regular tickets">−</button><output id="q_gen">0</output><button type="button" data-t="gen" data-d="1" aria-label="More Regular tickets">+</button></div>
     </div>
     <div class="row total"><div>Total</div><div class="price" id="total">₹119</div></div>
     <button class="btn" id="toPay" type="button">Continue to payment</button>
@@ -103,7 +103,7 @@ input{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid va
 <script>
 var API="https://script.google.com/macros/s/AKfycbwABwfA3NPbiKifzvCIInr0ftbH9Z8wR-W54n-_ymfLoFc9EdKuCodGAa0_DgzaXcIYsg/exec";                        // paste your Google Apps Script web app URL here
 var UPI_ID="9481247573@axl";
-var T={eb:{n:"Early Bird",p:119,q:1},gen:{n:"General",p:149,q:0}};
+var T={eb:{n:"Early Bird",p:119,q:1},gen:{n:"Regular",p:149,q:0}};
 var $=function(i){return document.getElementById(i)};
 var labels=["Details","Tickets","Payment","Upload","Booked","Verified"];
 var shot=null,bk=null;
@@ -150,7 +150,7 @@ $("submit").onclick=function(){
 };
 function show(){
   var b=bk,ok=/^verified$/i.test(b.status),rej=/^rejected$/i.test(b.status),tk=[],h;
-  if(+b.early)tk.push(b.early+" × Early Bird");if(+b.general)tk.push(b.general+" × General");
+  if(+b.early)tk.push(b.early+" × Early Bird");if(+b.general)tk.push(b.general+" × Regular");
   if(ok)h='<div class="badge ok">✓ VERIFIED TICKET</div><h2>Nrityaarpanam</h2><p class="m">19 December 2026 · 3 PM – 4 PM<br>Medai The Stage, Bengaluru</p><div class="tk"><div><small>Name</small><b>'+esc(b.name)+'</b></div><div><small>Tickets</small><b>'+esc(tk.join(", "))+'</b></div><div><small>Booking ID</small><b>'+esc(b.id)+'</b></div></div><p class="m">Show this screen at the entrance.</p>';
   else if(rej)h='<div class="badge no">Payment not verified</div><p class="m">We could not match your payment. Please contact the organiser and quote booking ID <b>'+esc(b.id)+'</b>.</p>';
   else h='<div class="badge">⏳ Booking received</div><h2>Thank you, '+esc(b.name)+'!</h2><p class="m">Your booking ID is <b>'+esc(b.id)+'</b>. Please save it. Once your payment is verified, tap Check status to get your verified ticket.</p>';
