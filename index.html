@@ -170,7 +170,7 @@ function check(){
 }
 
 render();view(1,1);
-try{var s=localStorage.getItem("nri_bk");if(s){bk=JSON.parse(s);show();check();}}catch(e){}
+try{localStorage.removeItem("nri_bk")}catch(e){}
 </script>
 </body>
 </html>
